@@ -16,6 +16,7 @@ export const GMB_DATA = {
   latitude: 23.2380599,
   longitude: 77.4878235,
   googleMapsUrl: "https://www.google.com/maps/search/?api=1&query=Dangal+Gym+Awadhpuri+Bhopal",
+  googleReviewUrl: "https://g.page/r/CUsT2wO19vFFEAE/review",
   ratingValue: "4.9",
   reviewCount: "185",
   images: [
@@ -44,8 +45,8 @@ export function LocalBusinessSchema() {
       "Gym in Awadhpuri",
       "Best Gym in Awadhpuri Bhopal"
     ],
-    "description": "Dangal Gym is the premier 3-floor gym in Awadhpuri, Bhopal located at 2 B, near SBI Bank, Samanvay Nagar. Featuring 3500 sqft with 2 floors of strength training, Olympic powerlifting, cardio arena, Zumba & aerobics studio, and certified 1-on-1 personal trainers.",
-    "keywords": "Gym in Awadhpuri, Best Gym in Awadhpuri, Gym near SBI Bank Awadhpuri, Gym in Samanvay Nagar Awadhpuri, Fitness Centre Awadhpuri Bhopal, Dangal Gym Awadhpuri",
+    "description": "Dangal Gym Awadhpuri Bhopal is the premier 3-floor gym in Awadhpuri, Bhopal located at 2 B, near SBI Bank, Samanvay Nagar. Recognized as the best gym in Awadhpuri for strength training, Olympic powerlifting, cardio, Zumba & yoga.",
+    "keywords": "best gym in awadhpuri, gym in awadhpuri, gym in awadhpuri bhopal, gym in awadpuri bhopal, Gym near SBI Bank Awadhpuri, Gym in Samanvay Nagar Awadhpuri, Dangal Gym Awadhpuri Bhopal",
     "url": GMB_DATA.url,
     "telephone": GMB_DATA.telephone,
     "email": GMB_DATA.email,

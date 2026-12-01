@@ -7,12 +7,13 @@ import { BreadcrumbSchema, FAQSchema, GMB_DATA } from '@/components/StructuredDa
 import { MapPin, Phone, Star, ShieldCheck, Dumbbell, Clock, CheckCircle2, ChevronRight, Navigation, MessageCircle } from 'lucide-react';
 
 export const metadata: Metadata = {
-  title: 'Gym in Awadhpuri | Best Gym in Awadhpuri Bhopal - Dangal Gym',
-  description: 'Looking for the best gym in Awadhpuri Bhopal? Dangal Gym is a premier 3-floor, 3500 sqft fitness facility at 2 B, near SBI Bank, Samanvay Nagar. Morning: 5:30 am - 11 am. Call +91 9977437487.',
+  title: 'Best Gym in Awadhpuri | Gym in Awadhpuri Bhopal - Dangal Gym',
+  description: 'Looking for the best gym in Awadhpuri Bhopal? Dangal Gym is a premier 3-floor, 3500 sqft gym in Awadhpuri, Bhopal at 2 B, near SBI Bank, Samanvay Nagar. Morning: 5:30 am - 11 am. Call +91 9977437487.',
   keywords: [
-    'gym in awadhpuri',
-    'Gym in Awadhpuri',
     'best gym in awadhpuri',
+    'gym in awadhpuri',
+    'gym in awadhpuri bhopal',
+    'gym in awadpuri bhopal',
     'Best Gym in Awadhpuri Bhopal',
     'Fitness Centre Awadhpuri',
     'Gym near SBI Bank Awadhpuri',
@@ -21,7 +22,7 @@ export const metadata: Metadata = {
     'Ladies Gym Awadhpuri',
     'Weight Training Gym Awadhpuri',
     'Zumba in Awadhpuri Bhopal',
-    'Dangal Gym Awadhpuri'
+    'Dangal Gym Awadhpuri Bhopal'
   ],
   alternates: {
     canonical: '/gym-in-awadhpuri',

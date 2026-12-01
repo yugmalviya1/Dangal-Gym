@@ -6,7 +6,7 @@ import FloatingSocials from '@/components/FloatingSocials';
 import VideoTestimonials from '@/components/VideoTestimonials';
 import Transformation from '@/components/Transformation';
 import { BreadcrumbSchema, GMB_DATA } from '@/components/StructuredData';
-import { Star, MessageSquareHeart, ChevronRight, ExternalLink } from 'lucide-react';
+import { Star, MessageSquareHeart, ChevronRight, ExternalLink, Sparkles } from 'lucide-react';
 
 export const metadata: Metadata = {
   title: 'Member Reviews & Ratings (4.9★) | Dangal Gym Awadhpuri Bhopal',
@@ -135,17 +135,23 @@ export default function ReviewsPage() {
               </p>
 
               <div className="flex flex-wrap items-center justify-center gap-4">
+                <Link
+                  href="/review-ai"
+                  className="px-6 py-3 bg-brand-red hover:bg-red-700 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2 shadow-[0_0_25px_rgba(255,51,51,0.35)]"
+                >
+                  <Sparkles size={14} /> 15-Sec AI Review Assistant
+                </Link>
                 <a 
-                  href={GMB_DATA.googleMapsUrl}
+                  href={GMB_DATA.googleReviewUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="px-6 py-3 bg-brand-red hover:bg-red-700 text-white font-bold text-xs uppercase tracking-widest rounded-full transition-all flex items-center gap-2"
+                  className="px-6 py-3 bg-white/5 hover:bg-white hover:text-black text-white font-bold text-xs uppercase tracking-widest rounded-full border border-white/10 transition-all flex items-center gap-2"
                 >
                   <ExternalLink size={14} /> Write a Google Review
                 </a>
                 <Link 
                   href="/register" 
-                  className="px-6 py-3 bg-white/5 hover:bg-white hover:text-black text-white font-bold text-xs uppercase tracking-widest rounded-full border border-white/10 transition-all"
+                  className="px-6 py-3 bg-zinc-800 hover:bg-zinc-700 text-white font-bold text-xs uppercase tracking-widest rounded-full border border-white/10 transition-all"
                 >
                   Claim 3-Day Pass
                 </Link>

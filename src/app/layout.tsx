@@ -6,14 +6,15 @@ import { LocalBusinessSchema } from '@/components/StructuredData';
 export const metadata: Metadata = {
   metadataBase: new URL('https://dangalgym.xyz'),
   title: {
-    default: 'Gym in Awadhpuri - Dangal Gym | Best Fitness Centre in Bhopal',
-    template: '%s | Dangal Gym - Gym in Awadhpuri Bhopal'
+    default: 'Best Gym in Awadhpuri | Gym in Awadhpuri Bhopal - Dangal Gym',
+    template: '%s | Dangal Gym - Best Gym in Awadhpuri Bhopal'
   },
-  description: 'Dangal Gym is the premier gym in Awadhpuri, Bhopal located at 2 B, near SBI Bank, Samanvay Nagar. 3 floors, 3500 sqft, strength training, personal coaching, Zumba, and yoga. Morning: 5:30 am - 11 am. Call +91 9977437487.',
+  description: 'Dangal Gym is the best gym in Awadhpuri, Bhopal located at 2 B, near SBI Bank, Samanvay Nagar. 3 floors, 3500 sqft, strength training, personal coaching, Zumba, and yoga. Morning: 5:30 am - 11 am. Call +91 9977437487.',
   keywords: [
-    'gym in awadhpuri',
-    'Gym in Awadhpuri',
     'best gym in awadhpuri',
+    'gym in awadhpuri',
+    'gym in awadhpuri bhopal',
+    'gym in awadpuri bhopal',
     'Best Gym in Awadhpuri Bhopal',
     'gym near me in awadhpuri',
     'gym in samanvay nagar awadhpuri',
@@ -25,7 +26,7 @@ export const metadata: Metadata = {
     'Weight Training Gym Bhopal',
     'Ladies Gym Awadhpuri',
     'Dangal Gym',
-    'Dangal Gym Awadhpuri',
+    'Dangal Gym Awadhpuri Bhopal',
     'Fitness Club Bhopal'
   ],
   authors: [{ name: 'Dangal Gym Awadhpuri Bhopal' }],

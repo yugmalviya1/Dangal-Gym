@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Star } from 'lucide-react';
+import Link from 'next/link';
+import { Star, Sparkles } from 'lucide-react';
 import { RevealText } from './RevealText';
 
 const googleReviews = [
@@ -56,6 +57,16 @@ export default function Reviews() {
         <div className="flex animate-[marquee_60s_linear_infinite] group-hover:[animation-play-state:paused] marquee-inner" aria-hidden="true">
           {content}
         </div>
+      </div>
+
+      <div className="mt-12 text-center relative z-20 px-6">
+        <Link
+          href="/review-ai"
+          className="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-brand-red hover:bg-red-700 text-white font-bold text-xs uppercase tracking-widest transition-all shadow-[0_0_25px_rgba(255,51,51,0.35)]"
+        >
+          <Sparkles size={15} />
+          Trained Today? Generate &amp; Post a 15-Sec Google Review
+        </Link>
       </div>
     </section>
   );

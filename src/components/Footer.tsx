@@ -59,6 +59,7 @@ export default function Footer() {
               <li><Link href="/trainers" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Certified Trainers</Link></li>
               <li><Link href="/gallery" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Facility Gallery</Link></li>
               <li><Link href="/reviews" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Member Reviews</Link></li>
+              <li><Link href="/review-ai" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">AI Review Assistant</Link></li>
               <li><Link href="/#pricing" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Membership Fees</Link></li>
               <li><Link href="/blog" className="text-sm font-medium text-gray-400 hover:text-white transition-colors">Fitness Blog</Link></li>
             </ul>
