@@ -315,31 +315,19 @@ async function generateWithGemini({
     .join('\n');
 
   const ai = new GoogleGenAI({ apiKey });
-  const candidateModels = Array.from(
-    new Set([model || 'gemini-3.8-flash', 'gemini-3.8-flash', 'gemini-flash-latest'])
-  );
+  const response = await ai.models.generateContent({
+    model: model || 'gemini-3.8-flash',
+    contents: prompt,
+    config: {
+      temperature: 0.92,
+      maxOutputTokens: 240,
+      abortSignal: AbortSignal.timeout(6500),
+    },
+  });
 
-  let text = '';
-  let lastError: Error | null = null;
-  for (const candidateModel of candidateModels) {
-    try {
-      const response = await ai.models.generateContent({
-        model: candidateModel,
-        contents: prompt,
-        config: {
-          temperature: 0.92,
-          maxOutputTokens: 240,
-        },
-      });
-      text = response.text?.trim() || '';
-      if (text) break;
-    } catch (err) {
-      lastError = err as Error;
-    }
-  }
-
+  const text = response.text?.trim() || '';
   if (!text) {
-    throw lastError || new Error('Gemini API returned empty text');
+    throw new Error('Gemini API returned empty text');
   }
 
   const cleaned = text.replace(/^["']|["']$/g, '').trim();
