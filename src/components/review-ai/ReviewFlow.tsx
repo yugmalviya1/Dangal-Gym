@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import {
   Check,
   Copy,
@@ -31,32 +31,96 @@ const TONES: Array<{ id: ReviewTone; label: string; desc: string }> = [
   { id: 'detailed', label: 'Detailed SEO', desc: 'Richer local highlights' },
 ];
 
-async function copyTextReliable(text: string): Promise<boolean> {
+function copyTextSync(text: string, fallbackTextarea?: HTMLTextAreaElement | null): boolean {
+  // 1. iOS Safari & mobile WebView friendly span + Range copy (no keyboard popup)
   try {
-    if (navigator.clipboard && window.isSecureContext) {
-      await navigator.clipboard.writeText(text);
-      return true;
-    }
+    const span = document.createElement('span');
+    span.textContent = text;
+    span.style.position = 'fixed';
+    span.style.top = '0';
+    span.style.left = '0';
+    span.style.opacity = '0.01';
+    span.style.fontSize = '16px';
+    span.style.whiteSpace = 'pre-wrap';
+    span.style.userSelect = 'text';
+    span.style.webkitUserSelect = 'text';
+    document.body.appendChild(span);
+
+    const selection = window.getSelection();
+    const range = document.createRange();
+    range.selectNodeContents(span);
+    selection?.removeAllRanges();
+    selection?.addRange(range);
+    const ok = document.execCommand('copy');
+    selection?.removeAllRanges();
+    document.body.removeChild(span);
+    if (ok) return true;
   } catch {
-    // Fall through to textarea copy fallback
+    // Fall through to textarea fallback
   }
 
+  // 2. Temporary in-viewport textarea copy
   try {
     const el = document.createElement('textarea');
     el.value = text;
-    el.setAttribute('readonly', '');
     el.style.position = 'fixed';
-    el.style.top = '-9999px';
-    el.style.left = '-9999px';
+    el.style.top = '0';
+    el.style.left = '0';
+    el.style.width = '2em';
+    el.style.height = '2em';
+    el.style.padding = '0';
+    el.style.border = 'none';
+    el.style.outline = 'none';
+    el.style.boxShadow = 'none';
+    el.style.background = 'transparent';
+    el.style.opacity = '0.01';
+    el.style.fontSize = '16px';
     document.body.appendChild(el);
+    el.focus({ preventScroll: true });
     el.select();
     el.setSelectionRange(0, text.length);
     const ok = document.execCommand('copy');
     document.body.removeChild(el);
-    return ok;
+    if (ok) return true;
   } catch {
-    return false;
+    // Fall through to visible textarea fallback
   }
+
+  // 3. Visible review textarea selection fallback
+  try {
+    if (fallbackTextarea) {
+      fallbackTextarea.focus({ preventScroll: true });
+      fallbackTextarea.select();
+      fallbackTextarea.setSelectionRange(0, text.length);
+      const ok = document.execCommand('copy');
+      fallbackTextarea.blur();
+      if (ok) return true;
+    }
+  } catch {
+    // Ignore
+  }
+
+  return false;
+}
+
+async function copyTextReliable(
+  text: string,
+  fallbackTextarea?: HTMLTextAreaElement | null
+): Promise<boolean> {
+  // Run synchronous execCommand copy first while the user tap gesture is active
+  const syncOk = copyTextSync(text, fallbackTextarea);
+
+  let asyncOk = false;
+  try {
+    if (navigator.clipboard && window.isSecureContext) {
+      await navigator.clipboard.writeText(text);
+      asyncOk = true;
+    }
+  } catch {
+    // Clipboard API may be blocked in QR scanner in-app WebViews
+  }
+
+  return syncOk || asyncOk;
 }
 
 export function ReviewFlow({
@@ -81,7 +145,9 @@ export function ReviewFlow({
   const [isGenerating, setIsGenerating] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
   const [copiedState, setCopiedState] = useState(false);
+  const [copyFailed, setCopyFailed] = useState(false);
   const [justCopyOnly, setJustCopyOnly] = useState(false);
+  const reviewTextareaRef = useRef<HTMLTextAreaElement | null>(null);
 
   // Optional direct feedback state (does NOT block Google Maps)
   const [feedbackOpen, setFeedbackOpen] = useState(false);
@@ -97,6 +163,7 @@ export function ReviewFlow({
   const handleGenerate = async () => {
     setErrorMsg('');
     setCopiedState(false);
+    setCopyFailed(false);
     setIsGenerating(true);
     try {
       const res = await fetch('/api/review-ai/generate', {
@@ -124,21 +191,44 @@ export function ReviewFlow({
   };
 
   const handleCopyOnly = async () => {
-    if (!generatedReview.trim()) return;
-    await copyTextReliable(generatedReview.trim());
-    setJustCopyOnly(true);
-    setTimeout(() => setJustCopyOnly(false), 2200);
+    const text = generatedReview.trim();
+    if (!text) return;
+    const ok = await copyTextReliable(text, reviewTextareaRef.current);
+    if (ok) {
+      setCopyFailed(false);
+      setCopiedState(true);
+      setJustCopyOnly(true);
+      setTimeout(() => setJustCopyOnly(false), 2500);
+    } else {
+      setCopyFailed(true);
+      reviewTextareaRef.current?.focus();
+      reviewTextareaRef.current?.select();
+      reviewTextareaRef.current?.setSelectionRange(0, text.length);
+    }
   };
 
   const handleCopyAndOpenMaps = async () => {
-    if (!generatedReview.trim()) return;
-    await copyTextReliable(generatedReview.trim());
+    const text = generatedReview.trim();
+    if (!text) return;
+    const ok = await copyTextReliable(text, reviewTextareaRef.current);
+
+    if (!ok) {
+      setCopyFailed(true);
+      reviewTextareaRef.current?.focus();
+      reviewTextareaRef.current?.select();
+      reviewTextareaRef.current?.setSelectionRange(0, text.length);
+      return;
+    }
+
+    setCopyFailed(false);
     setCopiedState(true);
 
     // Fire-and-forget redirect tracking
-    fetch('/api/review-ai/track-redirect', { method: 'POST' }).catch(() => {});
+    fetch('/api/review-ai/track-redirect', { method: 'POST', keepalive: true }).catch(() => {});
 
-    // Open Google Reviews page directly (fallback to same-tab navigation if popup blocked)
+    // Small pause ensures clipboard write commits cleanly before switching to Google Maps on mobile
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
     const dest = targetMapsUrl || googleMapsReviewUrl;
     const opened = window.open(dest, '_blank', 'noopener,noreferrer');
     if (!opened) {
@@ -438,12 +528,17 @@ export function ReviewFlow({
           </div>
 
           <textarea
+            ref={reviewTextareaRef}
             rows={5}
             value={generatedReview}
             onChange={(e) => setGeneratedReview(e.target.value)}
             aria-label="Generated review text"
             className="mt-3 w-full rounded-2xl border border-zinc-800 bg-zinc-950 p-3.5 text-sm leading-relaxed text-zinc-100 outline-none focus:border-brand-red"
           />
+
+          <p className="mt-2 text-[11px] text-zinc-400">
+            Note: Google does not allow websites to auto-fill the review box. Tap below to copy your text, then tap <strong>Paste</strong> inside Google Reviews.
+          </p>
 
           {seoKeywordsUsed.length > 0 && (
             <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
@@ -456,6 +551,15 @@ export function ReviewFlow({
                   {kw}
                 </span>
               ))}
+            </div>
+          )}
+
+          {copyFailed && (
+            <div className="mt-3 rounded-2xl border border-amber-500/40 bg-amber-500/10 p-3 text-xs text-amber-200">
+              <p className="font-semibold">Your QR scanner browser blocked automatic copy.</p>
+              <p className="mt-1 text-amber-100/90">
+                Long-press the selected review box above &rarr; tap <strong>Copy</strong>, then tap <strong>Open Google Reviews</strong> below.
+              </p>
             </div>
           )}
 
@@ -476,7 +580,7 @@ export function ReviewFlow({
               {justCopyOnly ? (
                 <>
                   <Check className="h-4 w-4 text-emerald-400" />
-                  Copied
+                  Copied!
                 </>
               ) : (
                 <>
@@ -487,11 +591,26 @@ export function ReviewFlow({
             </button>
           </div>
 
-          {copiedState && (
+          <div className="mt-2.5 text-center">
+            <a
+              href={targetMapsUrl || googleMapsReviewUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={() => {
+                fetch('/api/review-ai/track-redirect', { method: 'POST', keepalive: true }).catch(() => {});
+              }}
+              className="inline-flex items-center gap-1 text-xs font-semibold text-zinc-300 underline hover:text-white"
+            >
+              Already copied? Open Google Reviews directly
+              <ExternalLink className="h-3 w-3" />
+            </a>
+          </div>
+
+          {copiedState && !copyFailed && (
             <div className="mt-3 rounded-2xl border border-emerald-500/35 bg-emerald-500/10 p-3 text-xs text-emerald-200">
               <p className="font-semibold">Review copied to your clipboard!</p>
               <p className="mt-1 text-emerald-200/80">
-                1. Tap the review box in Google Maps &rarr; 2. Select <strong>Paste</strong> &rarr; 3. Tap <strong>Post</strong>.
+                1. Tap the review box in Google Maps &rarr; 2. Tap <strong>Paste</strong> &rarr; 3. Tap <strong>Post</strong>.
               </p>
               <a
                 href={targetMapsUrl || googleMapsReviewUrl}
